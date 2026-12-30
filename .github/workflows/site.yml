@@ -54,3 +54,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python site/indexnow.py
+
+  # GitHub pauses scheduled workflows in a public repository after 60 days
+  # without activity, and this build's own runs don't count, since it publishes
+  # to Pages without committing. Switching the workflow on again from inside
+  # each run restarts that count. It runs apart from the build, so a failed
+  # TEFAS fetch doesn't stop it.
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/site.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
